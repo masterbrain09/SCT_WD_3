@@ -1,84 +1,108 @@
-document.addEventListener("DOMContentLoaded", function () {
+let boardState = ["", "", "", "", "", "", "", "", ""];
+let currentPlayer = "X";
+let gameActive = false;
+let gameMode = "";
 
-    let board = ["", "", "", "", "", "", "", "", ""];
-    let currentPlayer = "X";
-    let gameActive = true;
+const winningCombinations = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+    [0,4,8],
+    [2,4,6]
+];
 
-    const winningCombinations = [
-        [0,1,2], [3,4,5], [6,7,8],
-        [0,3,6], [1,4,7], [2,5,8],
-        [0,4,8], [2,4,6]
-    ];
+const board = document.getElementById("board");
+const statusDisplay = document.getElementById("status");
 
-    const boardElement = document.getElementById("board");
-    const statusText = document.getElementById("status");
+function createBoard() {
+    board.innerHTML = "";
+    boardState.forEach((cell, index) => {
+        const cellDiv = document.createElement("div");
+        cellDiv.classList.add("cell");
+        cellDiv.dataset.index = index;
+        cellDiv.innerText = cell;
+        cellDiv.addEventListener("click", handleClick);
+        board.appendChild(cellDiv);
+    });
+}
 
-    function createBoard() {
-        boardElement.innerHTML = "";
+function setMode(mode) {
+    gameMode = mode;
+    resetGame();
+    gameActive = true;
+    statusDisplay.innerText = `Player ${currentPlayer}'s Turn`;
+}
 
-        board.forEach((cell, index) => {
-            const cellElement = document.createElement("div");
-            cellElement.classList.add("cell");
-            cellElement.textContent = cell;
+function handleClick(e) {
+    const index = e.target.dataset.index;
 
-            if (cell === "X") cellElement.classList.add("X");
-            if (cell === "O") cellElement.classList.add("O");
+    if (boardState[index] !== "" || !gameActive) return;
 
-            cellElement.addEventListener("click", function () {
-                handleClick(index);
-            });
+    makeMove(index);
 
-            boardElement.appendChild(cellElement);
-        });
+    if (gameMode === "cpu" && currentPlayer === "O" && gameActive) {
+        setTimeout(computerMove, 500);
     }
+}
 
-    function handleClick(index) {
-        if (board[index] !== "" || !gameActive) return;
+function makeMove(index) {
+    boardState[index] = currentPlayer;
+    createBoard();
+    checkWinner();
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    if (gameActive)
+        statusDisplay.innerText = `Player ${currentPlayer}'s Turn`;
+}
 
-        board[index] = currentPlayer;
-        checkWinner();
+function computerMove() {
+    let emptyCells = boardState
+        .map((val, idx) => val === "" ? idx : null)
+        .filter(val => val !== null);
 
-        if (gameActive) {
-            currentPlayer = currentPlayer === "X" ? "O" : "X";
-            statusText.textContent = "Player " + currentPlayer + "'s Turn";
-        }
+    if (emptyCells.length === 0) return;
 
-        createBoard();
-    }
+    let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    makeMove(randomIndex);
+}
 
-    function checkWinner() {
-        for (let combo of winningCombinations) {
-            let [a, b, c] = combo;
+function checkWinner() {
+    for (let combo of winningCombinations) {
+        const [a, b, c] = combo;
+        if (boardState[a] &&
+            boardState[a] === boardState[b] &&
+            boardState[a] === boardState[c]) {
 
-            if (board[a] &&
-                board[a] === board[b] &&
-                board[a] === board[c]) {
-
-                statusText.textContent =
-                    "🎉 Player " + board[a] + " Wins!";
-                gameActive = false;
-
-                const cells = document.querySelectorAll(".cell");
-                cells[a].classList.add("winner");
-                cells[b].classList.add("winner");
-                cells[c].classList.add("winner");
-
-                return;
-            }
-        }
-
-        if (!board.includes("")) {
-            statusText.textContent = "It's a Draw!";
+            highlightWinner(combo);
+            statusDisplay.innerText = `🎉 Player ${boardState[a]} Wins!`;
             gameActive = false;
+            return;
         }
     }
 
-    window.resetGame = function () {
-        board = ["", "", "", "", "", "", "", "", ""];
-        currentPlayer = "X";
-        gameActive = true;
-        statusText.textContent = "Player X's Turn";
-        createBoard();
-    };
+    if (!boardState.includes("")) {
+        statusDisplay.innerText = "It's a Draw!";
+        gameActive = false;
+    }
+}
 
-    statusText.textContent = "Player X's Turn";
+function highlightWinner(combo) {
+    const cells = document.querySelectorAll(".cell");
+    combo.forEach(index => {
+        cells[index].classList.add("winner");
+    });
+}
+
+function resetGame() {
+    boardState = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = gameMode !== "";
+    createBoard();
+    statusDisplay.innerText = gameMode ? 
+        `Player ${currentPlayer}'s Turn` : 
+        "Choose Game Mode";
+}
+
+createBoard();

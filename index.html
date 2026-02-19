@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Tic Tac Toe</title>
+    <title>Stylish Tic Tac Toe</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-    <h1>Tic Tac Toe</h1>
-    <div id="board" class="board"></div>
-    <p id="status"></p>
-    <button onclick="resetGame()">Restart Game</button>
+<div class="game-container">
+    <h1>TIC TAC TOE</h1>
+
+    <div class="mode-select">
+        <button onclick="setMode('pvp')">Player vs Player</button>
+        <button onclick="setMode('cpu')">Player vs Computer</button>
+    </div>
+
+    <div class="status" id="status">Choose Game Mode</div>
+
+    <div class="board" id="board"></div>
+
+    <button class="restart" onclick="resetGame()">Restart Game</button>
 </div>
 
 <script src="script.js"></script>
